@@ -915,21 +915,38 @@ async function logout(){
 
 // ADMIN NAVIGATION
 function adminPage(page){
-  document.getElementById("dashboardPage").classList.toggle("hidden",page !== "dashboard");
-  document.getElementById("hospitalsPageAdmin").classList.toggle("hidden",page !== "hospitals");
-  document.getElementById("doctorsPageAdmin").classList.toggle("hidden",page !== "doctors");
+
+  document.getElementById("dashboardPage")
+    .classList.toggle("hidden", page !== "dashboard");
+
+  document.getElementById("hospitalsPageAdmin")
+    .classList.toggle("hidden", page !== "hospitals");
+
+  document.getElementById("doctorsPageAdmin")
+    .classList.toggle("hidden", page !== "doctors");
+
+  document.getElementById("patientsPageAdmin")
+    .classList.toggle("hidden", page !== "patients");
 
   const hospitalForm = document.getElementById("hospitalFormCard");
-  hospitalForm.classList.toggle("hidden",currentRole !== "super_admin");
+
+  hospitalForm.classList.toggle("hidden", currentRole !== "super_admin");
 
   if(page === "dashboard") loadDashboard();
+
   if(page === "hospitals") loadHospitals();
+
   if(page === "doctors"){
     loadDoctorHospitals();
     loadDoctors();
   }
-}
 
+  if(page === "patients"){
+    loadPatientHospitals();
+    loadPatients();
+  }
+}
+  
 // PUBLIC HOSPITALS
 async function loadPublicHospitals(){
   const box = document.getElementById("publicHospitals");
