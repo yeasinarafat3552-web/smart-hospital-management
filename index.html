@@ -1335,13 +1335,14 @@ alert("Hospitals found: " + data.length);
 
   select.innerHTML = '<option value="">Select Hospital</option>';
 
-  (data || []).forEach(hospital=>{
-    select.innerHTML += `
-      <option value="${hospital.id}">
-        ${escapeHTML(hospital.hospital_name)}
-      </option>
-    `;
-  });
+(data || []).forEach(hospital=>{
+  const option = document.createElement("option");
+  option.value = hospital.id;
+  option.textContent = hospital.hospital_name;
+  select.appendChild(option);
+});
+
+console.log("Dropdown options:", select.options.length);
 
   if(currentRole === "hospital_admin"){
     select.value = currentUser.hospital_id;
