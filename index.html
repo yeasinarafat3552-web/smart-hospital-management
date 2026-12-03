@@ -1360,7 +1360,7 @@ async function loadPatients(){
 
   let query = db
     .from("patients")
-    .select("*")
+    .select("*, hospital:hospitals(hospital_name)")
     .order("id", { ascending: false });
 
   if(currentRole === "hospital_admin"){
@@ -1383,7 +1383,7 @@ async function loadPatients(){
 
   if(!data || data.length === 0){
     table.innerHTML =
-      '<tr><td colspan="6">No patients found</td></tr>';
+      '<tr><td colspan="7">No patients found</td></tr>';
     return;
   }
 
@@ -1392,6 +1392,7 @@ async function loadPatients(){
       <tr>
         <td>${p.id}</td>
         <td>${esc(p.patient_name || "")}</td>
+        <td>${esc(p.hospital?.hospital_name || "Not Found")}</td>
         <td>${p.age ?? ""}</td>
         <td>${esc(p.gender || "")}</td>
         <td>${esc(p.phone || "")}</td>
