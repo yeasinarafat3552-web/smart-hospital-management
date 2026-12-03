@@ -726,6 +726,68 @@ footer {
         </div>
       </div>
 
+<!-- PATIENT MANAGEMENT -->
+<div id="patientsPageAdmin" class="hidden">
+  <h2>Patient Management</h2>
+
+  <div class="card">
+    <h3>Add New Patient</h3>
+
+    <form onsubmit="savePatient(event)">
+      <input type="hidden" id="patientId">
+
+      <label>Select Hospital</label>
+      <select id="patientHospital" required>
+        <option value="">Select Hospital</option>
+      </select>
+
+      <label>Patient Name</label>
+      <input id="patientName" required placeholder="Patient name">
+
+      <label>Age</label>
+      <input id="patientAge" type="number" min="0" placeholder="Age">
+
+      <label>Gender</label>
+      <select id="patientGender">
+        <option value="">Select Gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label>Phone</label>
+      <input id="patientPhone" placeholder="Phone number">
+
+      <label>Address</label>
+      <input id="patientAddress" placeholder="Address">
+
+      <button type="submit">Save Patient</button>
+      <button type="button" class="secondary" onclick="clearPatientForm()">Clear</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>All Patients</h3>
+    <input id="patientSearch" placeholder="Search patient..." oninput="loadPatients()">
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Phone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="patientTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+      
       <div id="adminMessage"></div>
     </main>
   </div>
