@@ -1289,6 +1289,143 @@ async function deleteDoctor(id){
   loadDashboard();
 }
 
+// PATIENT MANAGEMENT
+
+async function loadPatients(){
+  const table = document.getElementById("patientTable");
+  const search = document.getElementById("patientSearch")?.value.trim();
+
+  if(!table) return;
+
+  let query = db.from("patients").select("*").order("id",{ascending:false});
+
+  if(currentRole === "hospital_admin"){
+    query = query.eq("hospital_id",currentUser.hospital_id);
+  }
+
+  if(search){
+    query = query.ilike("patient_name",`%${search}%`);
+  }
+
+  const {data,error} = await query;
+
+  if(error){
+    showMessage(error.message,"error");
+    return;
+  }
+
+  table.innerHTML = "";
+
+  if(!data || !data.length){
+    table.innerHTML = '<tr><td colspan="6">No patients found</td></tr>';
+    return;
+  }
+
+  data.forEach(p=>{
+    table.innerHTML += `
+      <tr>
+        <td>${p.id}</td>
+        <td>${escapeHTML(p.patient_name)}</td>
+        <td>${p.age ?? ""}</td>
+        <td>${escapeHTML(p.gender || "")}</td>
+        <td>${escapeHTML(p.phone || "")}</td>
+        <td>
+          <button class="btn-small" onclick="editPatient(${p.id})">Edit</button>
+          <button class="btn-small danger" onclick="deletePatient(${p.id})">Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+async function savePatient(event){
+  event.preventDefault();
+
+  const id = document.getElementById("patientId").value;
+  const hospitalId = currentRole === "hospital_admin"
+    ? currentUser.hospital_id
+    : document.getElementById("patientHospital").value;
+
+  if(!hospitalId){
+    showMessage("Please select a hospital.","error");
+    return;
+  }
+
+  const patient = {
+    hospital_id:hospitalId,
+    patient_name:document.getElementById("patientName").value.trim(),
+    age:document.getElementById("patientAge").value
+      ? Number(document.getElementById("patientAge").value)
+      : null,
+    gender:document.getElementById("patientGender").value,
+    phone:document.getElementById("patientPhone").value.trim(),
+    address:document.getElementById("patientAddress").value.trim()
+  };
+
+  const result = id
+    ? await db.from("patients").update(patient).eq("id",id)
+    : await db.from("patients").insert(patient);
+
+  if(result.error){
+    showMessage(result.error.message,"error");
+    return;
+  }
+
+  clearPatientForm();
+  showMessage("Patient saved successfully!");
+  loadPatients();
+  loadDashboard();
+}
+
+async function editPatient(id){
+  const {data,error} = await db.from("patients")
+    .select("*").eq("id",id).single();
+
+  if(error){
+    showMessage(error.message,"error");
+    return;
+  }
+
+  document.getElementById("patientId").value = data.id;
+  document.getElementById("patientHospital").value = data.hospital_id;
+  document.getElementById("patientName").value = data.patient_name || "";
+  document.getElementById("patientAge").value = data.age ?? "";
+  document.getElementById("patientGender").value = data.gender || "";
+  document.getElementById("patientPhone").value = data.phone || "";
+  document.getElementById("patientAddress").value = data.address || "";
+
+  document.querySelector("#patientsPageAdmin h3").textContent = "Edit Patient";
+}
+
+function clearPatientForm(){
+  document.getElementById("patientId").value = "";
+  document.getElementById("patientName").value = "";
+  document.getElementById("patientAge").value = "";
+  document.getElementById("patientGender").value = "";
+  document.getElementById("patientPhone").value = "";
+  document.getElementById("patientAddress").value = "";
+  document.querySelector("#patientsPageAdmin h3").textContent = "Add New Patient";
+
+  if(currentRole === "super_admin"){
+    document.getElementById("patientHospital").value = "";
+  }
+}
+
+async function deletePatient(id){
+  if(!confirm("এই Patient-কে Delete করতে চাও?")) return;
+
+  const {error} = await db.from("patients").delete().eq("id",id);
+
+  if(error){
+    showMessage(error.message,"error");
+    return;
+  }
+
+  showMessage("Patient deleted!");
+  loadPatients();
+  loadDashboard();
+                                                       }
+  
 async function startApp(){
   const {data,error} = await db.auth.getSession();
 
