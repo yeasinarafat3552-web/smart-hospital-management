@@ -1352,44 +1352,50 @@ console.log("Dropdown options:", select.options.length);
   }
 }
   
+
 async function loadPatients(){
   const table = document.getElementById("patientTable");
   const search = document.getElementById("patientSearch")?.value.trim();
 
   if(!table) return;
 
-  let query = db.from("patients").select("*").order("id",{ascending:false});
+  let query = db
+    .from("patients")
+    .select("*")
+    .order("id", { ascending: false });
 
   if(currentRole === "hospital_admin"){
-    query = query.eq("hospital_id",currentUser.hospital_id);
+    query = query.eq("hospital_id", currentUser.hospital_id);
   }
 
   if(search){
-    query = query.ilike("patient_name",`%${search}%`);
+    query = query.ilike("patient_name", `%${search}%`);
   }
 
-  const {data,error} = await query;
+  const { data, error } = await query;
 
   if(error){
-    showMessage(error.message,"error");
+    console.error("Patient Load Error:", error);
+    showMessage(error.message, "error");
     return;
   }
 
   table.innerHTML = "";
 
-  if(!data || !data.length){
-    table.innerHTML = '<tr><td colspan="6">No patients found</td></tr>';
+  if(!data || data.length === 0){
+    table.innerHTML =
+      '<tr><td colspan="6">No patients found</td></tr>';
     return;
   }
 
-  data.forEach(p=>{
+  data.forEach(p => {
     table.innerHTML += `
       <tr>
         <td>${p.id}</td>
-        <td>${escapeHTML(p.patient_name)}</td>
+        <td>${esc(p.patient_name || "")}</td>
         <td>${p.age ?? ""}</td>
-        <td>${escapeHTML(p.gender || "")}</td>
-        <td>${escapeHTML(p.phone || "")}</td>
+        <td>${esc(p.gender || "")}</td>
+        <td>${esc(p.phone || "")}</td>
         <td>
           <button class="btn-small" onclick="editPatient(${p.id})">Edit</button>
           <button class="btn-small danger" onclick="deletePatient(${p.id})">Delete</button>
@@ -1398,6 +1404,7 @@ async function loadPatients(){
     `;
   });
 }
+  
 
 async function savePatient(event){
   event.preventDefault();
