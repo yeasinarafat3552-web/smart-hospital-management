@@ -131,6 +131,7 @@ footer{text-align:center;padding:25px;background:#102c46;color:white}
    <h3>SUPER ADMIN</h3>
    <button onclick="adminPage('dashboard')">📊 Dashboard</button>
    <button onclick="adminPage('hospitals')">🏥 Hospitals</button>
+   <button onclick="adminPage('doctors')">👨‍⚕️ Doctors</button>
    <button onclick="logout()">↩ Logout</button>
   </aside>
 
@@ -176,7 +177,53 @@ footer{text-align:center;padding:25px;background:#102c46;color:white}
      <button class="primary" onclick="saveHospital()">Save Hospital</button>
      <button class="secondary" onclick="clearForm()">Clear</button>
     </div>
+    
+<div id="doctorsPage" class="hidden">
+ <h2>Doctor Management</h2>
+ <p id="doctorMessage"></p>
 
+ <div class="card" style="margin:18px 0">
+  <h3 id="doctorFormTitle">Add New Doctor</h3>
+  <input type="hidden" id="doctorEditId">
+
+  <label>Select Hospital *</label>
+  <select id="doctorHospital" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd6df;border-radius:8px">
+   <option value="">Select Hospital</option>
+  </select>
+
+  <label>Doctor Name *</label>
+  <input id="doctorName" placeholder="Doctor name">
+
+  <label>Specialization</label>
+  <input id="doctorSpecialization" placeholder="e.g. Cardiologist">
+
+  <label>Phone</label>
+  <input id="doctorPhone" placeholder="Phone number">
+
+  <label>Email</label>
+  <input id="doctorEmail" type="email" placeholder="Doctor email">
+
+  <button class="primary" onclick="saveDoctor()">Save Doctor</button>
+  <button class="secondary" onclick="clearDoctorForm()">Clear</button>
+ </div>
+ <h3 style="margin:20px 0">All Doctors</h3>
+ <div class="tablewrap">
+  <table>
+   <thead>
+    <tr>
+     <th>ID</th>
+     <th>Doctor</th>
+     <th>Hospital</th>
+     <th>Specialization</th>
+     <th>Actions</th>
+    </tr>
+   </thead>
+   <tbody id="doctorTable">
+    <tr><td colspan="5">Loading...</td></tr>
+   </tbody>
+  </table>
+ </div>
+</div>
     <h3 style="margin:20px 0">All Hospitals</h3>
     <div class="tablewrap">
      <table>
@@ -240,12 +287,19 @@ function showAdmin(){
  loadHospitals();
 }
 
+
 function adminPage(page){
  document.getElementById("dashboardPage").classList.toggle("hidden",page!=="dashboard");
  document.getElementById("hospitalsPage").classList.toggle("hidden",page!=="hospitals");
- if(page==="hospitals") loadHospitals();
-}
+ document.getElementById("doctorsPage").classList.toggle("hidden",page!=="doctors");
 
+ if(page==="hospitals") loadHospitals();
+ if(page==="doctors"){
+  loadDoctorHospitals();
+  loadDoctors();
+ }
+}
+ 
 function safe(value){
  return String(value ?? "").replace(/[&<>"']/g, c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -437,7 +491,303 @@ async function deleteHospital(id){
  await loadHospitals();
 }
 
-// Restore existing login session
+// Load hospitals in doctor form
+async function loadDoctorHospitals(){
+ const select=document.getElementById("doctorHospital");
+ select.innerHTML='<option value="">Select Hospital</option>';
+
+ const {data,error}=await db.from("hospitals")
+  .select("id,hospital_name").order("hospital_name");
+
+ if(error){
+  alert("Hospital loading failed: "+error.message);
+  return;
+ }
+
+ (data || []).forEach(h=>{
+  const option=document.createElement("option");
+  option.value=h.id;
+  option.textContent=h.hospital_name;
+  select.appendChild(option);
+ });
+}
+
+// Load all doctors
+async function loadDoctors(){
+ const table=document.getElementById("doctorTable");
+ table.innerHTML="<tr><td colspan='5'>Loading...</td></tr>";
+
+ const {data,error}=await db.from("doctors")
+  .select("*").order("id",{ascending:true});
+
+ if(error){
+  table.innerHTML="<tr><td colspan='5'>"+safe(error.message)+"</td></tr>";
+  return;
+ }
+
+ const {data:hospitals}=await db.from("hospitals")
+  .select("id,hospital_name");
+
+ const hospitalNames={};
+ (hospitals || []).forEach(h=>{
+  hospitalNames[h.id]=h.hospital_name;
+ });
+
+ if(!data || data.length===0){
+  table.innerHTML="<tr><td colspan='5'>No doctors added yet.</td></tr>";
+  return;
+ }
+
+ table.innerHTML=data.map(d=>`
+  <tr>
+   <td>${d.id}</td>
+   <td>${safe(d.doctor_name)}</td>
+   <td>${safe(hospitalNames[d.hospital_id] || "Unknown")}</td>
+   <td>${safe(d.specialization || "-")}</td>
+   <td>
+    <div class="actions">
+     <button class="primary" onclick="editDoctor(${d.id})">Edit</button>
+     <button class="danger" onclick="deleteDoctor(${d.id})">Delete</button>
+    </div>
+   </td>
+  </tr>
+ `).join("");
+}
+
+// Add or update doctor
+async function saveDoctor(){
+ const id=document.getElementById("doctorEditId").value;
+ const hospitalId=document.getElementById("doctorHospital").value;
+ const name=document.getElementById("doctorName").value.trim();
+
+ if(!hospitalId || !name){
+  alert("Hospital and Doctor Name are required.");
+  return;
+ }
+
+ const record={
+  hospital_id:Number(hospitalId),
+  doctor_name:name,
+  specialization:document.getElementById("doctorSpecialization").value.trim(),
+  phone:document.getElementById("doctorPhone").value.trim(),
+  email:document.getElementById("doctorEmail").value.trim()
+ };
+
+ let result;
+
+ if(id){
+  result=await db.from("doctors").update(record).eq("id",id);
+ }else{
+  result=await db.from("doctors").insert(record);
+ }
+
+ if(result.error){
+  alert("Doctor save failed: "+result.error.message);
+  return;
+ }
+
+ document.getElementById("doctorMessage").textContent="Doctor saved successfully.";
+ clearDoctorForm();
+ await loadDoctors();
+}
+
+// Edit doctor
+async function editDoctor(id){
+ const {data,error}=await db.from("doctors")
+  .select("*").eq("id",id).single();
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ await loadDoctorHospitals();
+
+ document.getElementById("doctorEditId").value=data.id;
+ document.getElementById("doctorHospital").value=data.hospital_id;
+ document.getElementById("doctorName").value=data.doctor_name || "";
+ document.getElementById("doctorSpecialization").value=data.specialization || "";
+ document.getElementById("doctorPhone").value=data.phone || "";
+ document.getElementById("doctorEmail").value=data.email || "";
+ document.getElementById("doctorFormTitle").textContent="Edit Doctor";
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// Clear doctor form
+function clearDoctorForm(){
+ document.getElementById("doctorEditId").value="";
+ document.getElementById("doctorHospital").value="";
+ document.getElementById("doctorName").value="";
+ document.getElementById("doctorSpecialization").value="";
+ document.getElementById("doctorPhone").value="";
+ document.getElementById("doctorEmail").value="";
+ document.getElementById("doctorFormTitle").textContent="Add New Doctor";
+}
+
+// Delete doctor
+async function deleteDoctor(id){
+ if(!confirm("Are you sure you want to delete this doctor?"))return;
+
+ const {error}=await db.from("doctors").delete().eq("id",id);
+
+ if(error){
+  alert("Delete failed: "+error.message);
+  return;
+ }
+
+ await loadDoctors();
+}
+
+
+// Load hospitals in doctor form
+async function loadDoctorHospitals(){
+ const select=document.getElementById("doctorHospital");
+ select.innerHTML='<option value="">Select Hospital</option>';
+
+ const {data,error}=await db.from("hospitals")
+  .select("id,hospital_name").order("hospital_name");
+
+ if(error){
+  alert("Hospital loading failed: "+error.message);
+  return;
+ }
+
+ (data || []).forEach(h=>{
+  const option=document.createElement("option");
+  option.value=h.id;
+  option.textContent=h.hospital_name;
+  select.appendChild(option);
+ });
+}
+
+// Load all doctors
+async function loadDoctors(){
+ const table=document.getElementById("doctorTable");
+ table.innerHTML="<tr><td colspan='5'>Loading...</td></tr>";
+
+ const {data,error}=await db.from("doctors")
+  .select("*").order("id",{ascending:true});
+
+ if(error){
+  table.innerHTML="<tr><td colspan='5'>"+safe(error.message)+"</td></tr>";
+  return;
+ }
+
+ const {data:hospitals}=await db.from("hospitals")
+  .select("id,hospital_name");
+
+ const hospitalNames={};
+ (hospitals || []).forEach(h=>{
+  hospitalNames[h.id]=h.hospital_name;
+ });
+
+ if(!data || data.length===0){
+  table.innerHTML="<tr><td colspan='5'>No doctors added yet.</td></tr>";
+  return;
+ }
+
+ table.innerHTML=data.map(d=>`
+  <tr>
+   <td>${d.id}</td>
+   <td>${safe(d.doctor_name)}</td>
+   <td>${safe(hospitalNames[d.hospital_id] || "Unknown")}</td>
+   <td>${safe(d.specialization || "-")}</td>
+   <td>
+    <div class="actions">
+     <button class="primary" onclick="editDoctor(${d.id})">Edit</button>
+     <button class="danger" onclick="deleteDoctor(${d.id})">Delete</button>
+    </div>
+   </td>
+  </tr>
+ `).join("");
+}
+
+// Add or update doctor
+async function saveDoctor(){
+ const id=document.getElementById("doctorEditId").value;
+ const hospitalId=document.getElementById("doctorHospital").value;
+ const name=document.getElementById("doctorName").value.trim();
+
+ if(!hospitalId || !name){
+  alert("Hospital and Doctor Name are required.");
+  return;
+ }
+
+ const record={
+  hospital_id:Number(hospitalId),
+  doctor_name:name,
+  specialization:document.getElementById("doctorSpecialization").value.trim(),
+  phone:document.getElementById("doctorPhone").value.trim(),
+  email:document.getElementById("doctorEmail").value.trim()
+ };
+
+ let result;
+
+ if(id){
+  result=await db.from("doctors").update(record).eq("id",id);
+ }else{
+  result=await db.from("doctors").insert(record);
+ }
+
+ if(result.error){
+  alert("Doctor save failed: "+result.error.message);
+  return;
+ }
+
+ document.getElementById("doctorMessage").textContent="Doctor saved successfully.";
+ clearDoctorForm();
+ await loadDoctors();
+}
+
+// Edit doctor
+async function editDoctor(id){
+ const {data,error}=await db.from("doctors")
+  .select("*").eq("id",id).single();
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ await loadDoctorHospitals();
+
+ document.getElementById("doctorEditId").value=data.id;
+ document.getElementById("doctorHospital").value=data.hospital_id;
+ document.getElementById("doctorName").value=data.doctor_name || "";
+ document.getElementById("doctorSpecialization").value=data.specialization || "";
+ document.getElementById("doctorPhone").value=data.phone || "";
+ document.getElementById("doctorEmail").value=data.email || "";
+ document.getElementById("doctorFormTitle").textContent="Edit Doctor";
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// Clear doctor form
+function clearDoctorForm(){
+ document.getElementById("doctorEditId").value="";
+ document.getElementById("doctorHospital").value="";
+ document.getElementById("doctorName").value="";
+ document.getElementById("doctorSpecialization").value="";
+ document.getElementById("doctorPhone").value="";
+ document.getElementById("doctorEmail").value="";
+ document.getElementById("doctorFormTitle").textContent="Add New Doctor";
+}
+
+// Delete doctor
+async function deleteDoctor(id){
+ if(!confirm("Are you sure you want to delete this doctor?"))return;
+
+ const {error}=await db.from("doctors").delete().eq("id",id);
+
+ if(error){
+  alert("Delete failed: "+error.message);
+  return;
+ }
+
+ await loadDoctors();
+   }
+ // Restore existing login session
 async function startApp(){
  const {data}=await db.auth.getSession();
  if(data.session){
