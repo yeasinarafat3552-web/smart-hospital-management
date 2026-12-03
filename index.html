@@ -1308,6 +1308,40 @@ async function deleteDoctor(id){
 
 // PATIENT MANAGEMENT
 
+async function loadPatientHospitals(){
+
+  const select = document.getElementById("patientHospital");
+
+  if(!select) return;
+
+  const {data,error} = await db
+    .from("hospitals")
+    .select("id,hospital_name")
+    .order("hospital_name");
+
+  if(error){
+    showMessage(error.message,"error");
+    return;
+  }
+
+  select.innerHTML = '<option value="">Select Hospital</option>';
+
+  (data || []).forEach(hospital=>{
+    select.innerHTML += `
+      <option value="${hospital.id}">
+        ${escapeHTML(hospital.hospital_name)}
+      </option>
+    `;
+  });
+
+  if(currentRole === "hospital_admin"){
+    select.value = currentUser.hospital_id;
+    select.disabled = true;
+  }else{
+    select.disabled = false;
+  }
+}
+  
 async function loadPatients(){
   const table = document.getElementById("patientTable");
   const search = document.getElementById("patientSearch")?.value.trim();
