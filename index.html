@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -275,6 +274,19 @@ function addHospital(){
 function toggleSidebar(){
  document.querySelector(".sidebar").classList.toggle("collapsed");
 }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://nftfjvzxfwemvwjxonvn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7dggRWfi093q51_EJrbOEg_J3WWzoz7";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+console.log("Supabase Connected!");
 </script>
 </body>
 </html>
