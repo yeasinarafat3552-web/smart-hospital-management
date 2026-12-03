@@ -1322,9 +1322,16 @@ async function loadPatientHospitals(){
 console.log("Hospital error:", error);
 
   if(error){
-    showMessage(error.message,"error");
-    return;
-  }
+  alert("Hospital Error: " + error.message);
+  return;
+}
+
+if(!data || data.length === 0){
+  alert("No hospitals found in database!");
+  return;
+}
+
+alert("Hospitals found: " + data.length);
 
   select.innerHTML = '<option value="">Select Hospital</option>';
 
