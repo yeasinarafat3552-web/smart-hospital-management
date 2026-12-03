@@ -1,292 +1,461 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Hospital Management System</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Smart Hospital Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Inter,Arial,sans-serif;background:#f3f7ff;color:#102b4e}
-button{font-family:inherit;cursor:pointer}
-.app{display:flex;min-height:100vh}
-.sidebar{width:232px;background:#10284c;color:white;padding:22px 16px;display:flex;flex-direction:column;flex-shrink:0}
-.logo{text-align:center;padding:8px 0 24px;border-bottom:1px solid #315074}
-.logo-icon{font-size:42px;color:#36c9ed}
-.logo h2{font-size:19px;margin-top:8px}
-.logo p{font-size:12px;color:#c4d7ed;margin-top:4px}
-.nav-title{font-size:10px;color:#91a9c6;letter-spacing:2px;margin:25px 10px 12px}
-.nav button{width:100%;display:flex;align-items:center;gap:13px;border:0;background:transparent;color:#d9e7f8;padding:13px 12px;border-radius:10px;margin:3px 0;text-align:left;font-size:13px;font-weight:500}
-.nav button:hover,.nav button.active{background:linear-gradient(110deg,#1269ed,#1760d2);color:white;box-shadow:0 5px 14px #0752c555}
-.nav-icon{width:22px;text-align:center;font-size:17px}
-.sidebar-bottom{margin-top:auto;padding:17px 12px;border:1px solid #23518a;border-radius:13px;text-align:center;background:#15345c}
-.sidebar-bottom .shield{font-size:31px;color:#35d4ad}
-.sidebar-bottom p{font-size:12px;line-height:1.6;margin-top:8px;color:#e4edff}
-.main{flex:1;min-width:0}
-.topbar{height:72px;background:white;border-bottom:1px solid #e8eef8;display:flex;align-items:center;padding:0 28px;gap:20px}
-.hamburger{border:0;background:transparent;font-size:24px;color:#173452}
-.search{max-width:480px;flex:1;background:#f0f4fc;border-radius:30px;padding:12px 18px;display:flex;gap:10px;color:#60748e}
-.search input{border:0;background:transparent;outline:0;width:100%;font-size:13px}
-.top-right{margin-left:auto;display:flex;align-items:center;gap:22px}
-.bell{font-size:21px;position:relative}
-.bell span{position:absolute;background:#e43f50;color:white;border-radius:50%;font-size:9px;padding:3px 5px;top:-8px;right:-8px}
-.profile{display:flex;align-items:center;gap:10px}
-.avatar{width:39px;height:39px;background:#e6efff;border-radius:50%;display:grid;place-items:center;font-size:20px}
-.profile strong{font-size:12px;display:block}
-.profile small{font-size:10px;color:#8294aa}
-.content{padding:25px 26px}
-.welcome{position:relative;overflow:hidden;min-height:145px;border-radius:17px;padding:25px 27px;margin-bottom:22px;background:linear-gradient(110deg,#e5efff 0%,#d8eaff 55%,#b9d9ff 100%)}
-.welcome:after{content:"🏥";position:absolute;right:7%;bottom:-23px;font-size:130px;opacity:.15}
-.welcome h1{font-size:25px;font-weight:800;position:relative;z-index:1}
-.welcome p{font-size:13px;color:#526b89;margin-top:9px;position:relative;z-index:1}
-.welcome .date{margin-top:13px;font-size:11px;color:#425d7b}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
-.stat{background:white;border:1px solid #e2ebfb;border-radius:14px;padding:19px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 14px #274c8010;min-width:0}
-.stat-icon{width:55px;height:55px;border-radius:50%;display:grid;place-items:center;font-size:24px;flex-shrink:0}
-.blue{background:#e2efff;color:#1674f5}
-.green{background:#d9f8ed;color:#10a77b}
-.purple{background:#f0e5ff;color:#873ce1}
-.orange{background:#fff0dd;color:#ef901e}
-.stat p{font-size:11px;color:#657b96;margin-bottom:8px}
-.stat h2{font-size:25px;color:#102b4e}
-.stat small{display:block;color:#13a57b;font-size:10px;margin-top:7px}
-.middle{display:grid;grid-template-columns:1.65fr 1fr;gap:17px;margin-bottom:20px}
-.panel{background:white;border:1px solid #e2ebfb;border-radius:14px;padding:19px;box-shadow:0 4px 14px #274c8009;min-width:0}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:19px}
-.panel-head h3{font-size:15px}
-.panel-head span{color:#1674f5}
-.panel-head button{background:#f0f5ff;border:1px solid #dce7f9;color:#1765c7;padding:7px 11px;border-radius:20px;font-size:10px}
-.chart{width:100%;height:205px}
-.chart svg{width:100%;height:100%;overflow:visible}
-.gridline{stroke:#e6edf7;stroke-width:1}
-.line-blue{fill:none;stroke:#1875f5;stroke-width:3}
-.line-green{fill:none;stroke:#10b78b;stroke-width:3}
-.chart-label{font-size:10px;fill:#71839b}
-.legend{display:flex;justify-content:flex-end;gap:18px;font-size:10px;color:#506681;margin-bottom:10px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
-.activity{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eef2f8}
-.activity:last-child{border:0}
-.activity-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:white;font-size:15px;flex-shrink:0}
-.activity-text{min-width:0;flex:1}
-.activity-text strong{display:block;font-size:11px}
-.activity-text small{font-size:10px;color:#8293a9;display:block;margin-top:4px}
-.activity time{font-size:9px;color:#8091a7;white-space:nowrap}
-.bottom{display:grid;grid-template-columns:1fr 1.1fr .9fr;gap:17px}
-.hospital-row{display:flex;align-items:center;gap:9px;margin:15px 0;font-size:10px}
-.hospital-logo{width:29px;height:29px;background:#edf4ff;border-radius:50%;display:grid;place-items:center;font-size:15px}
-.hospital-name{flex:1;font-weight:600}
-.bar{width:70px;height:6px;background:#e6edf8;border-radius:10px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:10px;background:#3688f7}
-.patient-count{color:#71839b;white-space:nowrap}
-.promo{background:linear-gradient(120deg,#dceeff,#c7e3ff);display:flex;align-items:center;gap:12px;overflow:hidden}
-.promo-icon{font-size:58px}
-.promo h3{font-size:14px;line-height:1.5}
-.promo p{font-size:10px;color:#526b89;line-height:1.6;margin:8px 0}
-.promo button{border:0;background:#1458b8;color:white;padding:8px 13px;border-radius:20px;font-size:10px}
-.info p{font-size:10px;margin:16px 0;color:#546a85;line-height:1.5}
-.info strong{color:#183452}
-.online{float:right;color:#0d9e70;background:#dcf8ed;border-radius:20px;padding:5px 9px;font-size:9px}
-.page{display:none}
-.page.active{display:block}
-.simple-panel{background:white;padding:25px;border-radius:14px;border:1px solid #e3ebf7}
-.simple-panel h2{font-size:21px;margin-bottom:10px}
-.simple-panel p{font-size:13px;color:#77889f}
-@media(max-width:1100px){
-.stats{grid-template-columns:repeat(2,1fr)}
-.bottom{grid-template-columns:1fr 1fr}
-.info{grid-column:span 2}
-}
-@media(max-width:760px){
-.sidebar{width:68px;padding:15px 8px}
-.logo h2,.logo p,.nav-title,.nav button .nav-label,.sidebar-bottom{display:none}
-.logo{padding-bottom:15px}
-.logo-icon{font-size:30px}
-.nav button{justify-content:center;padding:13px 5px}
-.nav-icon{font-size:20px}
-.topbar{padding:0 13px;gap:12px}
-.profile .details{display:none}
-.content{padding:16px 12px}
-.middle{grid-template-columns:1fr}
-.bottom{grid-template-columns:1fr}
-.info{grid-column:auto}
-.welcome{padding:20px}
-.welcome h1{font-size:21px}
-}
-@media(max-width:430px){
-.stats{gap:9px}
-.stat{padding:12px;gap:8px}
-.stat-icon{width:38px;height:38px;font-size:17px}
-.stat h2{font-size:19px}
-.stat p{font-size:10px}
-.top-right{gap:13px}
-.search{padding:10px}
-.panel{padding:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7fb;color:#172b4d}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px}
+.primary{background:#087f8c;color:white}
+.danger{background:#dc3545;color:white}
+.secondary{background:#e8eff5;color:#18354b}
+header{background:#102c46;color:white;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:bold}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{background:transparent;color:white}
+nav button:hover{background:#24445f}
+.hero{padding:65px 7%;background:linear-gradient(120deg,#087f8c,#123b59);color:white}
+.hero h1{font-size:35px;margin-bottom:15px}
+.hero p{max-width:650px;line-height:1.7;margin-bottom:22px}
+.section{padding:35px 6%}
+.section h2{margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{background:white;border-radius:13px;padding:20px;box-shadow:0 3px 14px #102c4610}
+.card h3{margin:10px 0}
+.card p{color:#607080;line-height:1.6;margin:5px 0}
+.formbox{max-width:460px;margin:45px auto;background:white;padding:26px;border-radius:14px;box-shadow:0 4px 20px #102c4615}
+.formbox h2{margin-bottom:18px}
+input,textarea{width:100%;padding:12px;border:1px solid #ccd6df;border-radius:8px;margin:7px 0 14px;background:white}
+textarea{min-height:75px;resize:vertical}
+label{font-weight:bold;font-size:14px}
+.hidden{display:none!important}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+.sidebar{width:225px;background:#102c46;color:white;padding:22px 13px}
+.sidebar h3{padding:8px 12px 20px}
+.sidebar button{display:block;width:100%;text-align:left;background:transparent;color:white;margin:4px 0}
+.sidebar button:hover{background:#24445f}
+.main{padding:25px;width:100%;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin:20px 0}
+.stat{background:white;padding:20px;border-radius:12px}
+.stat strong{font-size:27px;display:block;margin-top:8px;color:#087f8c}
+.tablewrap{overflow-x:auto;background:white;border-radius:12px;padding:12px}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e6edf2}
+th{background:#f2f6f9}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{padding:8px 10px;font-size:12px}
+.notice{padding:12px;border-radius:8px;background:#e9f5f7;margin:12px 0;line-height:1.5}
+#message{margin:12px 0;color:#087f8c}
+footer{text-align:center;padding:25px;background:#102c46;color:white}
+@media(max-width:700px){
+ .layout{display:block}
+ .sidebar{width:100%;display:flex;overflow-x:auto;gap:5px;padding:8px}
+ .sidebar h3{display:none}
+ .sidebar button{white-space:nowrap;width:auto}
+ .main{padding:15px}
+ .hero h1{font-size:27px}
 }
 </style>
 </head>
+
 <body>
-<div class="app">
 
-<aside class="sidebar">
- <div class="logo">
-  <div class="logo-icon">💙</div>
-  <h2>Smart Hospital</h2>
-  <p>Management System</p>
- </div>
- <div class="nav-title">MAIN MENU</div>
- <nav class="nav">
-  <button class="active" onclick="showPage('dashboard',this)"><span class="nav-icon">⌂</span><span class="nav-label">Dashboard</span></button>
-  <button onclick="showPage('hospitals',this)"><span class="nav-icon">🏥</span><span class="nav-label">Hospitals</span></button>
-  <button onclick="showPage('doctors',this)"><span class="nav-icon">⚕</span><span class="nav-label">Doctors</span></button>
-  <button onclick="showPage('patients',this)"><span class="nav-icon">👥</span><span class="nav-label">Patients</span></button>
-  <button onclick="showPage('staff',this)"><span class="nav-icon">👨‍💼</span><span class="nav-label">Staff</span></button>
-  <button onclick="showPage('reports',this)"><span class="nav-icon">▥</span><span class="nav-label">Reports</span></button>
-  <button onclick="showPage('settings',this)"><span class="nav-icon">⚙</span><span class="nav-label">Settings</span></button>
+<header>
+ <div class="brand">🏥 Smart Hospital</div>
+ <nav id="publicNav">
+  <button onclick="showPublic('home')">Home</button>
+  <button onclick="showPublic('hospitals')">Hospitals</button>
+  <button onclick="showPublic('about')">About</button>
+  <button onclick="showLogin()">Login</button>
  </nav>
- <div class="sidebar-bottom">
-  <div class="shield">🛡️</div>
-  <p>Better Healthcare<br>A Healthier Society</p>
-  <div style="margin-top:10px">〰️〰️〰️</div>
- </div>
-</aside>
-
-<div class="main">
-<header class="topbar">
- <button class="hamburger" onclick="toggleSidebar()">☰</button>
- <div class="search">⌕ <input id="searchInput" placeholder="Search here..."></div>
- <div class="top-right">
-  <div class="bell">♧<span>3</span></div>
-  <div class="profile">
-   <div class="avatar">👤</div>
-   <div class="details"><strong>Super Admin</strong><small>Administrator</small></div>
-  </div>
- </div>
+ <nav id="adminNav" class="hidden">
+  <button onclick="showAdmin()">Dashboard</button>
+  <button onclick="logout()">Logout</button>
+ </nav>
 </header>
 
-<main class="content">
+<!-- PUBLIC HOME -->
+<div id="publicHome">
+ <section class="hero">
+  <h1>Welcome to Smart Hospital Management</h1>
+  <p>Find hospital information and discover healthcare services through our hospital management platform.</p>
+  <button class="primary" onclick="showPublic('hospitals')">Explore Hospitals</button>
+ </section>
+ <section class="section">
+  <h2>Our Platform</h2>
+  <div class="cards">
+   <div class="card"><h3>🏥 Hospitals</h3><p>Find published hospital information.</p></div>
+   <div class="card"><h3>👨‍⚕️ Doctors</h3><p>Explore publicly listed doctors.</p></div>
+   <div class="card"><h3>🔐 Secure Login</h3><p>Authorized users can access their dashboards.</p></div>
+  </div>
+ </section>
+</div>
 
-<section id="dashboard" class="page active">
- <div class="welcome">
-  <h1>Welcome Back, Super Admin 👋</h1>
-  <p>Manage your hospital system from here</p>
-  <div class="date">▣ &nbsp; <span id="date"></span></div>
+<!-- PUBLIC HOSPITALS -->
+<div id="publicHospitals" class="hidden section">
+ <h2>Published Hospitals</h2>
+ <div id="publicHospitalList" class="cards">Loading hospitals...</div>
+</div>
+
+<!-- ABOUT -->
+<div id="publicAbout" class="hidden section">
+ <h2>About Us</h2>
+ <div class="card">
+  <p>Smart Hospital Management is a platform for displaying hospital information and managing hospital operations.</p>
  </div>
+</div>
 
- <div class="stats">
-  <div class="stat"><div class="stat-icon blue">🏢</div><div><p>Total Hospitals</p><h2 id="hospitalTotal">0</h2><small>↑ Registered hospitals</small></div></div>
-  <div class="stat"><div class="stat-icon green">⚕</div><div><p>Total Doctors</p><h2>0</h2><small>↑ Doctor records</small></div></div>
-  <div class="stat"><div class="stat-icon purple">👥</div><div><p>Total Patients</p><h2>0</h2><small>↑ Patient records</small></div></div>
-  <div class="stat"><div class="stat-icon orange">👤</div><div><p>Total Staff</p><h2>0</h2><small>↑ Staff records</small></div></div>
+<!-- LOGIN -->
+<div id="loginPage" class="hidden">
+ <div class="formbox">
+  <h2>Admin Login</h2>
+  <label>Email</label>
+  <input id="email" type="email" placeholder="Enter your email">
+  <label>Password</label>
+  <input id="password" type="password" placeholder="Enter your password">
+  <button class="primary" style="width:100%" onclick="login()">Login</button>
+  <p id="loginMessage"></p>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="showPublic('home')">Back to Home</button>
  </div>
+</div>
 
- <div class="middle">
-  <div class="panel">
-   <div class="panel-head"><h3><span>▥</span> &nbsp; Overview Analytics</h3><button>Last 30 Days⌄</button></div>
-   <div class="legend"><span><i class="dot" style="background:#1875f5"></i>Patients</span><span><i class="dot" style="background:#10b78b"></i>Appointments</span></div>
-   <div class="chart">
-    <svg viewBox="0 0 600 200" preserveAspectRatio="none">
-     <g>
-      <path class="gridline" d="M45 15H590 M45 55H590 M45 95H590 M45 135H590 M45 175H590"/>
-      <path class="gridline" d="M45 15V175 M180 15V175 M315 15V175 M450 15V175 M590 15V175"/>
-     </g>
-     <g class="chart-label">
-      <text x="5" y="18">1200</text><text x="12" y="58">900</text><text x="12" y="98">600</text><text x="12" y="138">300</text><text x="24" y="178">0</text>
-      <text x="35" y="195">Nov 8</text><text x="165" y="195">Nov 15</text><text x="300" y="195">Nov 22</text><text x="435" y="195">Nov 29</text><text x="565" y="195">Dec 7</text>
-     </g>
-     <path class="line-blue" d="M45 110 Q110 98 180 88 T315 70 T450 58 T590 45"/>
-     <path class="line-green" d="M45 150 Q110 142 180 138 T315 130 T450 131 T590 120"/>
-     <g fill="#1875f5" stroke="white" stroke-width="2"><circle cx="45" cy="110" r="4"/><circle cx="180" cy="88" r="4"/><circle cx="315" cy="70" r="4"/><circle cx="450" cy="58" r="4"/><circle cx="590" cy="45" r="4"/></g>
-     <g fill="#10b78b" stroke="white" stroke-width="2"><circle cx="45" cy="150" r="4"/><circle cx="180" cy="138" r="4"/><circle cx="315" cy="130" r="4"/><circle cx="450" cy="131" r="4"/><circle cx="590" cy="120" r="4"/></g>
-    </svg>
+<!-- ADMIN DASHBOARD -->
+<div id="adminPanel" class="hidden">
+ <div class="layout">
+  <aside class="sidebar">
+   <h3>SUPER ADMIN</h3>
+   <button onclick="adminPage('dashboard')">📊 Dashboard</button>
+   <button onclick="adminPage('hospitals')">🏥 Hospitals</button>
+   <button onclick="logout()">↩ Logout</button>
+  </aside>
+
+  <main class="main">
+   <div id="dashboardPage">
+    <h2>Super Admin Dashboard</h2>
+    <p>Welcome to Smart Hospital Management.</p>
+    <div class="stats">
+     <div class="stat">Total Hospitals<strong id="totalCount">0</strong></div>
+     <div class="stat">Published<strong id="publishedCount">0</strong></div>
+     <div class="stat">Unpublished<strong id="unpublishedCount">0</strong></div>
+    </div>
+    <div class="card">
+     <h3>Hospital Management</h3>
+     <p>Manage all hospitals from one place.</p>
+     <button class="primary" onclick="adminPage('hospitals')">Manage Hospitals</button>
+    </div>
    </div>
-  </div>
 
-  <div class="panel">
-   <div class="panel-head"><h3><span>📢</span> &nbsp; Recent Activities</h3><button>View All →</button></div>
-   <div class="activity"><div class="activity-icon" style="background:#18b98e">✚</div><div class="activity-text"><strong>System is ready</strong><small>Welcome to your dashboard</small></div><time>Now</time></div>
-   <div class="activity"><div class="activity-icon" style="background:#2784ed">⚕</div><div class="activity-text"><strong>Doctor Management</strong><small>Ready for configuration</small></div><time>—</time></div>
-   <div class="activity"><div class="activity-icon" style="background:#8b4ce0">🏥</div><div class="activity-text"><strong>Hospital Management</strong><small>Manage your hospitals</small></div><time>—</time></div>
-   <div class="activity"><div class="activity-icon" style="background:#f39a27">👤</div><div class="activity-text"><strong>Staff Management</strong><small>Manage your team</small></div><time>—</time></div>
-  </div>
+   <div id="hospitalsPage" class="hidden">
+    <h2>Hospital Management</h2>
+    <p id="message"></p>
+
+    <div class="card" style="margin:18px 0">
+     <h3 id="formTitle">Add New Hospital</h3>
+     <input type="hidden" id="editId">
+
+     <label>Hospital Name *</label>
+     <input id="hospitalName" placeholder="Hospital name">
+
+     <label>Address</label>
+     <textarea id="hospitalAddress" placeholder="Hospital address"></textarea>
+
+     <label>Phone</label>
+     <input id="hospitalPhone" placeholder="Phone number">
+
+     <label>Email</label>
+     <input id="hospitalEmail" type="email" placeholder="Hospital email">
+
+     <label>Logo URL (optional)</label>
+     <input id="hospitalLogo" placeholder="https://example.com/logo.png">
+
+     <button class="primary" onclick="saveHospital()">Save Hospital</button>
+     <button class="secondary" onclick="clearForm()">Clear</button>
+    </div>
+
+    <h3 style="margin:20px 0">All Hospitals</h3>
+    <div class="tablewrap">
+     <table>
+      <thead>
+       <tr>
+        <th>ID</th><th>Name</th><th>Phone</th><th>Status</th><th>Actions</th>
+       </tr>
+      </thead>
+      <tbody id="hospitalTable">
+       <tr><td colspan="5">Loading...</td></tr>
+      </tbody>
+     </table>
+    </div>
+   </div>
+  </main>
  </div>
-
- <div class="bottom">
-  <div class="panel">
-   <div class="panel-head"><h3>🏆 Top Hospitals</h3><button onclick="showPage('hospitals',document.querySelectorAll('.nav button')[1])">View All →</button></div>
-   <p style="font-size:11px;color:#8192a8">No hospital data available yet.</p>
-  </div>
-  <div class="panel promo">
-   <div class="promo-icon">🩺</div>
-   <div><h3>Smart & Secure<br>Hospital Management</h3><p>Manage your hospital system efficiently with a modern platform.</p><button onclick="showPage('settings',document.querySelectorAll('.nav button')[6])">Learn More →</button></div>
-  </div>
-  <div class="panel info">
-   <div class="panel-head"><h3>ℹ System Info</h3><span class="online">● Demo</span></div>
-   <p><strong>System Name :</strong> Smart Hospital Management</p>
-   <p><strong>Version :</strong> 1.0.0</p>
-   <p><strong>Developed By :</strong> CHK Team</p>
-  </div>
- </div>
-</section>
-
-<section id="hospitals" class="page">
- <div class="simple-panel">
-  <h2>🏥 Hospital Management</h2>
-  <p>Register and manage hospitals on the platform.</p>
-  <button onclick="addHospital()" style="margin-top:20px;background:#1768df;color:white;border:0;border-radius:8px;padding:11px 16px">+ Add Hospital</button>
-  <div id="hospitalList" style="margin-top:20px;font-size:13px">No hospital registered yet.</div>
- </div>
-</section>
-
-<section id="doctors" class="page"><div class="simple-panel"><h2>⚕ Doctor Management</h2><p>Doctor management module will be configured next.</p></div></section>
-<section id="patients" class="page"><div class="simple-panel"><h2>👥 Patient Management</h2><p>Patient management module will be configured next.</p></div></section>
-<section id="staff" class="page"><div class="simple-panel"><h2>👨‍💼 Staff Management</h2><p>Staff management module will be configured next.</p></div></section>
-<section id="reports" class="page"><div class="simple-panel"><h2>▥ Reports</h2><p>Reports module will be configured next.</p></div></section>
-<section id="settings" class="page"><div class="simple-panel"><h2>⚙ Settings</h2><p>Platform settings will be configured next.</p></div></section>
-
-</main>
-</div>
 </div>
 
-<script>
-document.getElementById("date").textContent=new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
-
-function showPage(id,btn){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- if(btn)btn.classList.add("active");
-}
-
-function addHospital(){
- let name=prompt("Enter hospital name:");
- if(!name||!name.trim())return;
- let list=document.getElementById("hospitalList");
- if(list.textContent.includes("No hospital"))list.innerHTML="";
- let row=document.createElement("p");
- row.style.cssText="padding:12px;border-bottom:1px solid #edf1f7";
- row.textContent="🏥 "+name.trim()+" — Demo";
- list.appendChild(row);
- let total=document.getElementById("hospitalTotal");
- total.textContent=Number(total.textContent)+1;
-}
-
-function toggleSidebar(){
- document.querySelector(".sidebar").classList.toggle("collapsed");
-}
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<footer>© 2026 Smart Hospital Management System</footer>
 
 <script>
+// Supabase connection
 const SUPABASE_URL = "https://nftfjvzxfwemvwjxonvn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_7dggRWfi093q51_EJrbOEg_J3WWzoz7";
 
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-console.log("Supabase Connected!");
+let currentHospitals = [];
+let currentUser = null;
+
+function hideAll(){
+ ["publicHome","publicHospitals","publicAbout","loginPage","adminPanel"]
+ .forEach(id=>document.getElementById(id).classList.add("hidden"));
+}
+
+function showPublic(page){
+ hideAll();
+ document.getElementById("publicNav").classList.remove("hidden");
+ document.getElementById("adminNav").classList.add("hidden");
+
+ if(page==="home") document.getElementById("publicHome").classList.remove("hidden");
+ if(page==="hospitals"){
+  document.getElementById("publicHospitals").classList.remove("hidden");
+  loadPublicHospitals();
+ }
+ if(page==="about") document.getElementById("publicAbout").classList.remove("hidden");
+}
+
+function showLogin(){
+ hideAll();
+ document.getElementById("publicNav").classList.remove("hidden");
+ document.getElementById("loginPage").classList.remove("hidden");
+}
+
+function showAdmin(){
+ hideAll();
+ document.getElementById("publicNav").classList.add("hidden");
+ document.getElementById("adminNav").classList.remove("hidden");
+ document.getElementById("adminPanel").classList.remove("hidden");
+ adminPage("dashboard");
+ loadHospitals();
+}
+
+function adminPage(page){
+ document.getElementById("dashboardPage").classList.toggle("hidden",page!=="dashboard");
+ document.getElementById("hospitalsPage").classList.toggle("hidden",page!=="hospitals");
+ if(page==="hospitals") loadHospitals();
+}
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g, c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+// Public hospital list
+async function loadPublicHospitals(){
+ const list=document.getElementById("publicHospitalList");
+ list.textContent="Loading...";
+ const {data,error}=await db.from("public_hospitals")
+  .select("*").order("id",{ascending:true});
+
+ if(error){
+  list.textContent="Hospital information could not be loaded.";
+  console.error(error);
+  return;
+ }
+ if(!data || data.length===0){
+  list.textContent="No published hospitals yet.";
+  return;
+ }
+ list.innerHTML=data.map(h=>`
+  <div class="card">
+   ${h.logo_url ? `<img src="${safe(h.logo_url)}" alt="Hospital logo" style="max-width:90px;max-height:70px;object-fit:contain">` : ""}
+   <h3>${safe(h.hospital_name)}</h3>
+   <p>📍 ${safe(h.address || "Address not provided")}</p>
+   <p>☎ ${safe(h.phone || "Phone not provided")}</p>
+  </div>
+ `).join("");
+}
+
+// Login and role checking
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("loginMessage");
+ msg.textContent="Checking login...";
+
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){
+  msg.textContent="Login failed: "+error.message;
+  return;
+ }
+
+ const {data:profile,error:profileError}=await db.from("users")
+  .select("id,full_name,email,role,hospital_id")
+  .eq("id",data.user.id).single();
+
+ if(profileError || !profile){
+  await db.auth.signOut();
+  msg.textContent="Your account profile is not configured. Contact the administrator.";
+  return;
+ }
+
+ if(profile.role!=="super_admin"){
+  await db.auth.signOut();
+  msg.textContent="This version currently supports the Super Admin dashboard only.";
+  return;
+ }
+
+ currentUser=profile;
+ showAdmin();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ showPublic("home");
+}
+
+// Load all hospitals for Super Admin
+async function loadHospitals(){
+ const table=document.getElementById("hospitalTable");
+ table.innerHTML="<tr><td colspan='5'>Loading...</td></tr>";
+
+ const {data,error}=await db.from("hospitals")
+  .select("*").order("id",{ascending:true});
+
+ if(error){
+  table.innerHTML="<tr><td colspan='5'>Could not load hospitals: "+safe(error.message)+"</td></tr>";
+  return;
+ }
+
+ currentHospitals=data || [];
+ document.getElementById("totalCount").textContent=currentHospitals.length;
+ document.getElementById("publishedCount").textContent=currentHospitals.filter(h=>h.is_published).length;
+ document.getElementById("unpublishedCount").textContent=currentHospitals.filter(h=>!h.is_published).length;
+
+ if(currentHospitals.length===0){
+  table.innerHTML="<tr><td colspan='5'>No hospitals added yet.</td></tr>";
+  return;
+ }
+
+ table.innerHTML=currentHospitals.map(h=>`
+  <tr>
+   <td>${h.id}</td>
+   <td>${safe(h.hospital_name)}</td>
+   <td>${safe(h.phone || "-")}</td>
+   <td>${h.is_published ? "Published" : "Unpublished"}</td>
+   <td>
+    <div class="actions">
+     <button class="primary" onclick="editHospital(${h.id})">Edit</button>
+     <button class="secondary" onclick="togglePublish(${h.id},${!h.is_published})">${h.is_published ? "Unpublish" : "Publish"}</button>
+     <button class="danger" onclick="deleteHospital(${h.id})">Delete</button>
+    </div>
+   </td>
+  </tr>
+ `).join("");
+}
+
+// Add or update hospital
+async function saveHospital(){
+ const id=document.getElementById("editId").value;
+ const name=document.getElementById("hospitalName").value.trim();
+
+ if(!name){
+  alert("Hospital name is required.");
+  return;
+ }
+
+ const record={
+  hospital_name:name,
+  address:document.getElementById("hospitalAddress").value.trim(),
+  phone:document.getElementById("hospitalPhone").value.trim(),
+  email:document.getElementById("hospitalEmail").value.trim(),
+  logo_url:document.getElementById("hospitalLogo").value.trim()
+ };
+
+ let result;
+ if(id){
+  result=await db.from("hospitals").update(record).eq("id",id);
+ }else{
+  result=await db.from("hospitals").insert(record);
+ }
+
+ if(result.error){
+  alert("Save failed: "+result.error.message);
+  return;
+ }
+
+ document.getElementById("message").textContent="Hospital saved successfully.";
+ clearForm();
+ await loadHospitals();
+}
+
+// Edit hospital
+function editHospital(id){
+ const h=currentHospitals.find(x=>x.id===id);
+ if(!h)return;
+
+ document.getElementById("editId").value=h.id;
+ document.getElementById("hospitalName").value=h.hospital_name || "";
+ document.getElementById("hospitalAddress").value=h.address || "";
+ document.getElementById("hospitalPhone").value=h.phone || "";
+ document.getElementById("hospitalEmail").value=h.email || "";
+ document.getElementById("hospitalLogo").value=h.logo_url || "";
+ document.getElementById("formTitle").textContent="Edit Hospital";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function clearForm(){
+ ["editId","hospitalName","hospitalAddress","hospitalPhone","hospitalEmail","hospitalLogo"]
+ .forEach(id=>document.getElementById(id).value="");
+ document.getElementById("formTitle").textContent="Add New Hospital";
+}
+
+// Publish and unpublish
+async function togglePublish(id,status){
+ const {error}=await db.from("hospitals")
+  .update({is_published:status}).eq("id",id);
+
+ if(error){
+  alert("Status update failed: "+error.message);
+  return;
+ }
+ await loadHospitals();
+}
+
+// Delete hospital
+async function deleteHospital(id){
+ if(!confirm("Are you sure you want to delete this hospital?"))return;
+
+ const {error}=await db.from("hospitals").delete().eq("id",id);
+ if(error){
+  alert("Delete failed: "+error.message);
+  return;
+ }
+ await loadHospitals();
+}
+
+// Restore existing login session
+async function startApp(){
+ const {data}=await db.auth.getSession();
+ if(data.session){
+  const {data:profile}=await db.from("users")
+   .select("id,full_name,email,role,hospital_id")
+   .eq("id",data.session.user.id).single();
+
+  if(profile && profile.role==="super_admin"){
+   currentUser=profile;
+   showAdmin();
+   return;
+  }
+  await db.auth.signOut();
+ }
+ showPublic("home");
+}
+
+startApp();
 </script>
 </body>
 </html>
