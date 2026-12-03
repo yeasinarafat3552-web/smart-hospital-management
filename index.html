@@ -1318,6 +1318,8 @@ async function loadPatientHospitals(){
     .from("hospitals")
     .select("id,hospital_name")
     .order("hospital_name");
+  console.log("Hospital data:", data);
+console.log("Hospital error:", error);
 
   if(error){
     showMessage(error.message,"error");
